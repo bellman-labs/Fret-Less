@@ -1,0 +1,1310 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Guitar Trainer</title>
+  <style>
+    :root{
+      --bg:#0b1020;
+      --muted:#96a3c7;
+      --text:#eaf0ff;
+      --accent:#7aa2ff;
+      --dot:#ffcc66;
+      --open:#6ee7b7;
+      --x:#ff6b6b;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      background: radial-gradient(1200px 800px at 20% 0%, #182454 0%, var(--bg) 55%) fixed;
+      color:var(--text);
+    }
+    .wrap{
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 24px 18px 50px;
+    }
+    header{
+      display:flex;
+      align-items:flex-start;
+      justify-content:space-between;
+      gap:16px;
+      margin-bottom:16px;
+    }
+    h1{
+      font-size: 26px;
+      margin: 0 0 6px 0;
+      letter-spacing: .2px;
+    }
+    .sub{
+      margin:0;
+      color:var(--muted);
+      line-height:1.35;
+    }
+    .card{
+      background: linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.03));
+      border: 1px solid rgba(255,255,255,.08);
+      border-radius: 16px;
+      padding: 16px;
+      box-shadow: 0 20px 60px rgba(0,0,0,.35);
+    }
+    .row{
+      display:grid;
+      grid-template-columns: 1.05fr .95fr;
+      gap:16px;
+      margin-top:16px;
+    }
+    @media (max-width: 860px){
+      .row{grid-template-columns:1fr}
+    }
+
+    .btns{
+      display:flex;
+      flex-wrap:wrap;
+      gap:10px;
+      margin-top:12px;
+    }
+    button{
+      appearance:none;
+      border: 1px solid rgba(255,255,255,.15);
+      background: rgba(255,255,255,.06);
+      color: var(--text);
+      padding: 10px 12px;
+      border-radius: 12px;
+      cursor:pointer;
+      font-weight: 650;
+      letter-spacing: .2px;
+      transition: transform .05s ease, background .2s ease, border-color .2s ease;
+    }
+    button:hover{background: rgba(255,255,255,.10)}
+    button:active{transform: translateY(1px)}
+    button.primary{
+      border-color: rgba(122,162,255,.55);
+      box-shadow: 0 0 0 3px rgba(122,162,255,.18);
+      background: rgba(122,162,255,.12);
+    }
+    button:disabled{
+      opacity:.55;
+      cursor:not-allowed;
+    }
+
+    .meta{
+      display:flex;
+      gap:12px;
+      flex-wrap:wrap;
+      margin-top:12px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+    .pill{
+      border:1px solid rgba(255,255,255,.12);
+      background: rgba(0,0,0,.15);
+      padding: 6px 10px;
+      border-radius: 999px;
+    }
+    .pill b{color:var(--text)}
+
+    /* Tabs */
+    .tabsBar{
+      display:flex;
+      flex-wrap:wrap;
+      gap:10px;
+      margin-top: 14px;
+    }
+    .tabBtn{
+      border: 1px solid rgba(255,255,255,.14);
+      background: rgba(255,255,255,.05);
+      color: var(--text);
+      padding: 9px 12px;
+      border-radius: 999px;
+      cursor:pointer;
+      font-weight: 700;
+      letter-spacing: .2px;
+      transition: background .2s ease, border-color .2s ease;
+      user-select:none;
+    }
+    .tabBtn:hover{background: rgba(255,255,255,.09)}
+    .tabBtn.active{
+      border-color: rgba(122,162,255,.55);
+      box-shadow: 0 0 0 3px rgba(122,162,255,.18);
+      background: rgba(122,162,255,.14);
+    }
+
+    .panel{ display:none; }
+    .panel.active{ display:block; }
+
+    /* Fretboard */
+    .fretboardWrap{
+      padding: 14px;
+      border-radius: 14px;
+      background: rgba(0,0,0,.18);
+      border: 1px solid rgba(255,255,255,.08);
+    }
+    .fretTop{
+      display:flex;
+      align-items:baseline;
+      justify-content:space-between;
+      gap:8px;
+      margin-bottom: 10px;
+    }
+    .bigChord{
+      font-size: 40px;
+      font-weight: 800;
+      letter-spacing:.6px;
+    }
+    .small{
+      color:var(--muted);
+      font-size: 13px;
+    }
+    svg{width:100%; height:auto; display:block}
+    .legend{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      margin-top:10px;
+      color:var(--muted);
+      font-size: 13px;
+    }
+    .dotLegend{
+      display:inline-flex;
+      align-items:center;
+      gap:6px;
+      padding:6px 10px;
+      border-radius:999px;
+      border:1px solid rgba(255,255,255,.10);
+      background: rgba(255,255,255,.04);
+    }
+    .swatch{
+      width: 12px; height: 12px; border-radius: 99px;
+      display:inline-block;
+    }
+    .swatch.dot{background:var(--dot)}
+    .swatch.open{background:var(--open)}
+    .swatch.x{background:var(--x)}
+    .gridNote{
+      margin-top: 10px;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.35;
+    }
+    .rightCard h2{
+      margin: 0 0 6px 0;
+      font-size: 18px;
+    }
+    .rightCard ul{
+      margin: 10px 0 0 18px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+    .mono{font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;}
+    .kbd{
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      font-size: 12px;
+      padding: 2px 6px;
+      border-radius: 6px;
+      border: 1px solid rgba(255,255,255,.18);
+      background: rgba(255,255,255,.06);
+      color: var(--text);
+    }
+
+    .placeholder{
+      padding: 18px;
+      border-radius: 14px;
+      background: rgba(0,0,0,.14);
+      border: 1px solid rgba(255,255,255,.10);
+      color: var(--muted);
+      line-height: 1.5;
+      margin-top: 12px;
+    }
+    .placeholder h2{
+      margin: 0 0 8px 0;
+      color: var(--text);
+      font-size: 18px;
+    }
+
+    select{
+      padding:10px 12px;
+      border-radius:10px;
+      border:1px solid rgba(255,255,255,.15);
+      background: rgba(255,255,255,.06);
+      color: var(--text);
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>Guitar Trainer</h1>
+        <p class="sub">Chords, drills, progressions, and practice coaching (no sound needed).</p>
+
+        <div class="tabsBar" aria-label="Modes">
+          <div class="tabBtn" data-tab="chords">Chords</div>
+          <div class="tabBtn" data-tab="switch">Switch Drill</div>
+          <div class="tabBtn" data-tab="progressions">Progressions</div>
+          <div class="tabBtn" data-tab="strumming">Strumming</div>
+          <div class="tabBtn" data-tab="coach">Practice Coach</div>
+        </div>
+      </div>
+
+      <div class="meta">
+        <div class="pill">Mode: <b id="modePill">Chords</b></div>
+        <div class="pill">Frets: <b>1–5</b></div>
+      </div>
+    </header>
+
+    <div class="card">
+
+      <!-- CHORDS -->
+      <section class="panel" id="panel-chords">
+        <div class="btns" id="chordButtons"></div>
+        <div class="btns" style="margin-top:10px">
+          <button id="nextBtn">Next chord</button>
+          <button id="randBtn">Random chord</button>
+        </div>
+
+        <div class="row">
+          <div class="fretboardWrap">
+            <div class="fretTop">
+              <div class="bigChord" id="chordName">G</div>
+              <div class="small">Standard tuning • right-handed diagram</div>
+            </div>
+
+            <svg viewBox="0 0 820 320" role="img" aria-label="Chord chart">
+              <rect x="90" y="55" width="640" height="230" rx="14" fill="rgba(255,255,255,.03)" stroke="rgba(255,255,255,.10)" />
+
+              <!-- Strings -->
+              <g stroke="rgba(255,255,255,.25)" stroke-width="3">
+                <line x1="150" y1="85" x2="150" y2="265" />
+                <line x1="250" y1="85" x2="250" y2="265" />
+                <line x1="350" y1="85" x2="350" y2="265" />
+                <line x1="450" y1="85" x2="450" y2="265" />
+                <line x1="550" y1="85" x2="550" y2="265" />
+                <line x1="650" y1="85" x2="650" y2="265" />
+              </g>
+
+              <!-- Frets -->
+              <g stroke="rgba(255,255,255,.18)" stroke-width="4">
+                <line x1="140" y1="85" x2="660" y2="85" />
+                <line x1="140" y1="121" x2="660" y2="121" />
+                <line x1="140" y1="157" x2="660" y2="157" />
+                <line x1="140" y1="193" x2="660" y2="193" />
+                <line x1="140" y1="229" x2="660" y2="229" />
+                <line x1="140" y1="265" x2="660" y2="265" />
+              </g>
+
+              <!-- Fret numbers -->
+              <g fill="rgba(234,240,255,.75)" font-size="14" font-weight="700">
+                <text x="112" y="109" text-anchor="end">1</text>
+                <text x="112" y="145" text-anchor="end">2</text>
+                <text x="112" y="181" text-anchor="end">3</text>
+                <text x="112" y="217" text-anchor="end">4</text>
+                <text x="112" y="253" text-anchor="end">5</text>
+              </g>
+
+              <!-- String labels -->
+              <g fill="rgba(234,240,255,.75)" font-size="14" font-weight="750">
+                <text x="150" y="295" text-anchor="middle">E</text>
+                <text x="250" y="295" text-anchor="middle">A</text>
+                <text x="350" y="295" text-anchor="middle">D</text>
+                <text x="450" y="295" text-anchor="middle">G</text>
+                <text x="550" y="295" text-anchor="middle">B</text>
+                <text x="650" y="295" text-anchor="middle">e</text>
+              </g>
+
+              <g id="markers"></g>
+              <g id="dots"></g>
+            </svg>
+
+            <div class="legend">
+              <span class="dotLegend"><span class="swatch dot"></span>Finger</span>
+              <span class="dotLegend"><span class="swatch open"></span>Open string (O)</span>
+              <span class="dotLegend"><span class="swatch x"></span>Muted string (X)</span>
+            </div>
+
+            <div class="gridNote" id="tipText"></div>
+          </div>
+
+          <div class="card rightCard" style="background: rgba(0,0,0,.10)">
+            <h2>How to use</h2>
+            <ul>
+              <li>Click a chord button (or use <span class="kbd">Random</span>).</li>
+              <li>Hover dots to see finger names (Index/Middle/Ring).</li>
+              <li>Strum from low E downward unless an <span class="mono">X</span> is shown.</li>
+              <li>Try: pick each string slowly to check for buzzes.</li>
+            </ul>
+
+            <h2 style="margin-top:14px">Beginner tip</h2>
+            <ul>
+              <li>Fret just behind the metal fret (not on top of it).</li>
+              <li>Use fingertips + keep thumb relaxed behind the neck.</li>
+              <li>Go slow, aim for clean sound, then speed up.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- SWITCH DRILL -->
+      <section class="panel" id="panel-switch">
+        <div class="placeholder">
+          <h2>Switch Drill</h2>
+
+          <div style="display:flex; flex-wrap:wrap; gap:12px; margin-top:10px; align-items:flex-end;">
+            <div>
+              <div style="font-size:13px; color:var(--muted); margin-bottom:6px;">Chord 1</div>
+              <select id="chord1"></select>
+            </div>
+
+            <div>
+              <div style="font-size:13px; color:var(--muted); margin-bottom:6px;">Chord 2</div>
+              <select id="chord2"></select>
+            </div>
+
+            <div>
+              <div style="font-size:13px; color:var(--muted); margin-bottom:6px;">Time</div>
+              <select id="drillTime">
+                <option value="30">30 sec</option>
+                <option value="60">60 sec</option>
+                <option value="90">90 sec</option>
+              </select>
+            </div>
+          </div>
+
+          <div style="display:flex; flex-wrap:wrap; gap:10px; margin-top:18px;">
+            <button id="startDrill">Start</button>
+            <button id="finishDrillBtn" disabled>Finish & Enter Count</button>
+            <button id="resetPB">Reset PB</button>
+          </div>
+
+          <div style="display:flex; flex-wrap:wrap; gap:16px; margin-top:18px; color:var(--muted);">
+            <div>Time left: <b id="timeLeft" style="color:var(--text);">0</b>s</div>
+            <div>Switches: <b id="switchCount" style="color:var(--text);">0</b></div>
+            <div>Personal best: <b id="pbCount" style="color:var(--text);">0</b></div>
+            <div>Target: <b id="targetHint" style="color:var(--text);">—</b></div>
+          </div>
+
+          <div style="margin-top:14px; color:var(--muted); line-height:1.45;">
+            <b style="color:var(--text);">How to use:</b> Press <span class="kbd">Start</span>, switch between the two chords continuously, then press <span class="kbd">Finish & Enter Count</span> (or wait for time to end) and type how many clean switches you completed.
+            <div style="margin-top:8px;">Pro tip: start slow and clean. Speed comes from accuracy.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PLACEHOLDERS -->
+   <section class="panel" id="panel-progressions">
+  <div class="placeholder">
+    <h2>Progressions</h2>
+
+    <div style="display:flex; flex-wrap:wrap; gap:12px; align-items:flex-end; margin-top:10px;">
+      <div>
+        <div style="font-size:13px; color:var(--muted); margin-bottom:6px;">Progression</div>
+        <select id="progSelect">
+          <option value="G,D,Em,C">G → D → Em → C</option>
+        </select>
+      </div>
+
+      <div>
+        <div style="font-size:13px; color:var(--muted); margin-bottom:6px;">Tempo</div>
+        <select id="tempoSelect">
+          <option value="60">60 BPM</option>
+          <option value="70">70 BPM</option>
+          <option value="80" selected>80 BPM</option>
+          <option value="90">90 BPM</option>
+          <option value="100">100 BPM</option>
+        </select>
+      </div>
+
+      <div>
+        <div style="font-size:13px; color:var(--muted); margin-bottom:6px;">Beats / chord</div>
+        <select id="beatsPerChord">
+          <option value="4" selected>4 (1 bar)</option>
+          <option value="8">8 (2 bars)</option>
+          <option value="16">16 (4 bars)</option>
+        </select>
+      </div>
+    </div>
+
+    <div style="display:flex; flex-wrap:wrap; gap:10px; margin-top:18px;">
+      <button id="progStart">Start</button>
+      <button id="progStop" disabled>Stop</button>
+      <button id="progRestart">Restart</button>
+    </div>
+
+    <div style="display:flex; flex-wrap:wrap; gap:16px; margin-top:16px; color:var(--muted);">
+      <div>Beat: <b id="beatNum" style="color:var(--text);">—</b></div>
+      <div>Chord: <b id="progChordNow" style="color:var(--text);">—</b></div>
+      <div>Next: <b id="progChordNext" style="color:var(--text);">—</b></div>
+    </div>
+
+    <div style="margin-top:14px;">
+      <div style="font-size:13px; color:var(--muted); margin-bottom:8px;">Play along</div>
+      <div id="progDisplay" style="display:flex; flex-wrap:wrap; gap:10px;"></div>
+
+<div style="margin-top:14px; display:flex; flex-wrap:wrap; gap:12px; align-items:flex-end;">
+  <div>
+    <div style="font-size:13px; color:var(--muted); margin-bottom:6px;">Strum pattern</div>
+    <select id="progStrumPattern">
+      <option value="common" selected>↓ ↓ ↑ ↑ ↓ ↑ (classic)</option>
+      <option value="alt">↓ ↑ ↓ ↑ ↓ ↑ ↓ ↑ (even 8ths)</option>
+      <option value="down">↓ ↓ ↓ ↓ ↓ ↓ ↓ ↓ (all down)</option>
+    </select>
+  </div>
+</div>
+
+<div style="margin-top:12px;">
+  <div style="font-size:13px; color:var(--muted); margin-bottom:8px;">Strum (1 &amp; 2 &amp; 3 &amp; 4 &amp;)</div>
+  <div id="progStrumDisplay" style="display:flex; flex-wrap:wrap; gap:10px;"></div>
+</div>
+      <div style="
+        margin-top:12px; width: 100%; height: 10px; border-radius: 999px;
+        border: 1px solid rgba(255,255,255,.12); background: rgba(255,255,255,.04);
+        overflow:hidden;">
+        <div id="pulseFill" style="
+          height:100%; width:0%; background: rgba(122,162,255,.55);
+          transition: width 120ms linear;"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="panel" id="panel-strumming">
+  <div class="placeholder">
+    <h2>Strumming Trainer</h2>
+
+    <div style="display:flex; flex-wrap:wrap; gap:12px; align-items:flex-end; margin-top:10px;">
+      <div>
+        <div style="font-size:13px; color:var(--muted); margin-bottom:6px;">Pattern</div>
+        <select id="strumPattern">
+          <option value="D D U U D U">↓ ↓ ↑ ↑ ↓ ↑ (Most Common)</option>
+          <option value="D U D U">↓ ↑ ↓ ↑ (Basic)</option>
+          <option value="D D D D">↓ ↓ ↓ ↓ (All Down)</option>
+        </select>
+      </div>
+
+      <div>
+        <div style="font-size:13px; color:var(--muted); margin-bottom:6px;">Tempo</div>
+        <select id="strumTempo">
+          <option value="60">60 BPM</option>
+          <option value="70">70 BPM</option>
+          <option value="80" selected>80 BPM</option>
+          <option value="90">90 BPM</option>
+          <option value="100">100 BPM</option>
+        </select>
+      </div>
+    </div>
+
+    <div style="display:flex; flex-wrap:wrap; gap:10px; margin-top:18px;">
+      <button id="strumStart">Start</button>
+      <button id="strumStop" disabled>Stop</button>
+    </div>
+
+    <div style="margin-top:18px; color:var(--muted);">
+      Beat: <b id="strumBeat" style="color:var(--text);">—</b>
+    </div>
+
+    <div id="strumDisplay" style="margin-top:14px; display:flex; gap:12px; flex-wrap:wrap;"></div>
+
+    <div style="margin-top:16px;">
+      <div style="height:10px; border-radius:999px; background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.12); overflow:hidden;">
+        <div id="strumPulse" style="height:100%; width:0%; background:rgba(122,162,255,.6); transition:width .12s linear;"></div>
+      </div>
+    </div>
+
+    <div style="margin-top:14px; color:var(--muted); line-height:1.45;">
+      <b style="color:var(--text);">How to use:</b> Press Start and strum steadily. Down = ↓, Up = ↑.
+      <div style="margin-top:8px;">Pro tip: keep your hand moving even when you “miss” the strings.</div>
+    </div>
+  </div>
+</section>
+
+
+      <section class="panel" id="panel-coach">
+        <div class="placeholder">
+          <h2>Practice Coach (placeholder)</h2>
+          <div>Daily plan + streak + “what should I practice?” + song builder.</div>
+        </div>
+      </section>
+
+    </div>
+  </div>
+
+<script>
+
+/***********************
+ * Strumming Trainer v1
+ ***********************/
+
+let strumTimer = null
+let strumRunning = false
+let strumIndex = 0
+let strumPatternArray = ["D","D","U","U","D","U"]
+
+function parsePattern(){
+
+const raw =
+document.getElementById("strumPattern").value
+
+strumPatternArray =
+raw.split(" ")
+
+renderStrum()
+
+}
+
+
+
+function renderStrum(){
+
+const box =
+document.getElementById("strumDisplay")
+
+box.innerHTML = ""
+
+strumPatternArray.forEach((s,i)=>{
+
+const d =
+document.createElement("div")
+
+d.textContent =
+s==="D" ? "↓" : "↑"
+
+d.style.fontSize="28px"
+
+d.style.padding="8px 12px"
+
+d.style.borderRadius="10px"
+
+d.style.border=
+"1px solid rgba(255,255,255,.15)"
+
+d.style.background =
+i===strumIndex ?
+"rgba(122,162,255,.2)" :
+"rgba(255,255,255,.05)"
+
+box.appendChild(d)
+
+})
+
+}
+
+
+
+function setStrumUI(running){
+
+strumRunning=running
+
+document.getElementById("strumStart").disabled=running
+
+document.getElementById("strumStop").disabled=!running
+
+}
+
+
+
+function strumTick(){
+
+document.getElementById("strumBeat").textContent =
+strumIndex+1
+
+
+renderStrum()
+
+
+const pct =
+((strumIndex+1)/strumPatternArray.length)*100
+
+document.getElementById("strumPulse").style.width =
+pct+"%"
+
+
+strumIndex++
+
+if(strumIndex>=strumPatternArray.length){
+
+strumIndex=0
+
+}
+
+}
+
+
+
+function startStrumming(){
+
+if(strumRunning)return
+
+
+parsePattern()
+
+strumIndex=0
+
+setStrumUI(true)
+
+
+const bpm=
+Number(
+document.getElementById("strumTempo").value
+)
+
+const interval=
+60000/bpm
+
+
+strumTimer=
+setInterval(
+strumTick,
+interval
+)
+
+}
+
+
+
+function stopStrumming(){
+
+if(strumTimer)
+clearInterval(strumTimer)
+
+strumTimer=null
+
+setStrumUI(false)
+
+document.getElementById("strumBeat").textContent="—"
+
+document.getElementById("strumPulse").style.width="0%"
+
+}
+
+
+
+function initStrumming(){
+
+document
+.getElementById("strumStart")
+.addEventListener("click",startStrumming)
+
+
+document
+.getElementById("strumStop")
+.addEventListener("click",stopStrumming)
+
+
+document
+.getElementById("strumPattern")
+.addEventListener("change",parsePattern)
+
+
+parsePattern()
+
+setStrumUI(false)
+
+}
+  /****************
+   * Tabs / Router
+   ****************/
+  const TAB_KEY = "guitar_app_active_tab_v1";
+  const tabButtons = Array.from(document.querySelectorAll(".tabBtn"));
+  const panels = {
+    chords: document.getElementById("panel-chords"),
+    switch: document.getElementById("panel-switch"),
+    progressions: document.getElementById("panel-progressions"),
+    strumming: document.getElementById("panel-strumming"),
+    coach: document.getElementById("panel-coach"),
+  };
+  const modePill = document.getElementById("modePill");
+
+  function labelForTab(tabName){
+    if(tabName==="chords") return "Chords";
+    if(tabName==="switch") return "Switch Drill";
+    if(tabName==="progressions") return "Progressions";
+    if(tabName==="strumming") return "Strumming";
+    return "Practice Coach";
+  }
+
+  function setTab(tabName){
+    tabButtons.forEach(b => b.classList.toggle("active", b.dataset.tab === tabName));
+    Object.entries(panels).forEach(([name, el]) => el.classList.toggle("active", name === tabName));
+    modePill.textContent = labelForTab(tabName);
+    localStorage.setItem(TAB_KEY, tabName);
+  }
+
+  tabButtons.forEach(btn => btn.addEventListener("click", () => setTab(btn.dataset.tab)));
+  const savedTab = localStorage.getItem(TAB_KEY);
+  const initialTab = (savedTab && panels[savedTab]) ? savedTab : "chords";
+
+  /***********************
+   * Chord Trainer
+   ***********************/
+  const STRING_X = [150, 250, 350, 450, 550, 650];
+  const FRET_Y = { 1:103, 2:139, 3:175, 4:211, 5:247 };
+  const MARKER_Y = 62;
+
+  function fingerName(n){
+    const map = { 1:"Index", 2:"Middle", 3:"Ring", 4:"Pinky" };
+    return map[n] || "Finger";
+  }
+
+  // 0=Low E, 1=A, 2=D, 3=G, 4=B, 5=High e
+  const chords = {
+    "G": {
+      fingers: [
+        {string:0, fret:3, finger:2},
+        {string:1, fret:2, finger:1},
+        {string:5, fret:3, finger:3},
+      ],
+      opens:[2,3,4],
+      mutes:[],
+      tip:"Try to keep fingers arched so open strings (D, G, B) ring clearly."
+    },
+    "C": {
+      fingers: [
+        {string:1, fret:3, finger:3},
+        {string:2, fret:2, finger:2},
+        {string:4, fret:1, finger:1},
+      ],
+      opens:[3,5],
+      mutes:[0],
+      tip:"Strum from the A string (skip low E). Focus on a clean B string at fret 1."
+    },
+    "D": {
+      fingers: [
+        {string:3, fret:2, finger:1},
+        {string:4, fret:3, finger:3},
+        {string:5, fret:2, finger:2},
+      ],
+      opens:[2],
+      mutes:[0,1],
+      tip:"Strum from the D string. Keep the chord compact and fingers close together."
+    },
+    "Em": {
+      fingers: [
+        {string:1, fret:2, finger:2},
+        {string:2, fret:2, finger:3},
+      ],
+      opens:[0,3,4,5],
+      mutes:[],
+      tip:"This one should feel easy. Make sure all open strings ring—no muted buzz."
+    },
+    "Am": {
+      fingers: [
+        {string:2, fret:2, finger:2},
+        {string:3, fret:2, finger:3},
+        {string:4, fret:1, finger:1},
+      ],
+      opens:[1,5],
+      mutes:[0],
+      tip:"Strum from the A string. Keep the index finger angled to avoid muting high e."
+    }
+  };
+
+  const chordNames = Object.keys(chords);
+
+  const chordButtons = document.getElementById("chordButtons");
+  const chordNameEl  = document.getElementById("chordName");
+  const dotsGroup    = document.getElementById("dots");
+  const markersGroup = document.getElementById("markers");
+  const tipText      = document.getElementById("tipText");
+
+  function clearSVGGroup(g){
+    while(g.firstChild) g.removeChild(g.firstChild);
+  }
+
+  function makeButtons(){
+    chordButtons.innerHTML = "";
+    chordNames.forEach(name=>{
+      const b = document.createElement("button");
+      b.textContent = name;
+      b.dataset.chord = name;
+      b.addEventListener("click", ()=>setChord(name));
+      chordButtons.appendChild(b);
+    });
+  }
+
+  function setActiveChordButton(chord){
+    Array.from(chordButtons.querySelectorAll("button")).forEach(b=>{
+      b.classList.toggle("primary", b.dataset.chord === chord);
+    });
+  }
+
+  function addMarker(stringIndex, type){
+    const x = STRING_X[stringIndex];
+    const y = MARKER_Y;
+
+    const circle = document.createElementNS("http://www.w3.org/2000/svg","circle");
+    circle.setAttribute("cx", x);
+    circle.setAttribute("cy", y);
+    circle.setAttribute("r", 14);
+    circle.setAttribute("fill", type==="O" ? "rgba(110,231,183,.25)" : "rgba(255,107,107,.25)");
+    circle.setAttribute("stroke", type==="O" ? "rgba(110,231,183,.85)" : "rgba(255,107,107,.85)");
+    circle.setAttribute("stroke-width","3");
+
+    const text = document.createElementNS("http://www.w3.org/2000/svg","text");
+    text.setAttribute("x", x);
+    text.setAttribute("y", y+5);
+    text.setAttribute("text-anchor","middle");
+    text.setAttribute("font-size","14");
+    text.setAttribute("font-weight","800");
+    text.setAttribute("fill", "rgba(234,240,255,.95)");
+    text.textContent = type;
+
+    markersGroup.appendChild(circle);
+    markersGroup.appendChild(text);
+  }
+
+  function addDot({string, fret, finger}){
+    const cx = STRING_X[string];
+    const cy = FRET_Y[fret];
+    const label = `${fingerName(finger)} (${finger})`;
+
+    const dot = document.createElementNS("http://www.w3.org/2000/svg","circle");
+    dot.setAttribute("cx", cx);
+    dot.setAttribute("cy", cy);
+    dot.setAttribute("r", 16);
+    dot.setAttribute("fill", "rgba(255,204,102,.95)");
+    dot.setAttribute("stroke", "rgba(0,0,0,.25)");
+    dot.setAttribute("stroke-width", "2");
+    const dotTitle = document.createElementNS("http://www.w3.org/2000/svg","title");
+    dotTitle.textContent = label;
+    dot.appendChild(dotTitle);
+
+    const num = document.createElementNS("http://www.w3.org/2000/svg","text");
+    num.setAttribute("x", cx);
+    num.setAttribute("y", cy+6);
+    num.setAttribute("text-anchor","middle");
+    num.setAttribute("font-size","16");
+    num.setAttribute("font-weight","900");
+    num.setAttribute("fill","#1a1a1a");
+    num.textContent = String(finger);
+    const numTitle = document.createElementNS("http://www.w3.org/2000/svg","title");
+    numTitle.textContent = label;
+    num.appendChild(numTitle);
+
+    dotsGroup.appendChild(dot);
+    dotsGroup.appendChild(num);
+  }
+
+  let currentChord = chordNames[0];
+
+  function setChord(name){
+    const data = chords[name];
+    chordNameEl.textContent = name;
+    setActiveChordButton(name);
+
+    clearSVGGroup(dotsGroup);
+    clearSVGGroup(markersGroup);
+
+    (data.mutes || []).forEach(s => addMarker(s, "X"));
+    (data.opens || []).forEach(s => addMarker(s, "O"));
+    (data.fingers || []).forEach(addDot);
+
+    tipText.innerHTML = `<b>Tip:</b> ${data.tip}`;
+    currentChord = name;
+  }
+
+  document.getElementById("nextBtn").addEventListener("click", ()=>{
+    const idx = chordNames.indexOf(currentChord);
+    const next = chordNames[(idx + 1) % chordNames.length];
+    setChord(next);
+  });
+
+  document.getElementById("randBtn").addEventListener("click", ()=>{
+    const next = chordNames[Math.floor(Math.random() * chordNames.length)];
+    setChord(next);
+  });
+
+  /***********************
+   * Switch Drill — enter count at end
+   ***********************/
+  const PB_KEY = "guitar_switch_drill_pb_v2";
+
+  let drillTimer = null;
+  let drillRunning = false;
+  let timeRemaining = 0;
+  let switchCount = 0;
+
+  function getEl(id){ return document.getElementById(id); }
+
+  function pbKeyFor(ch1, ch2, seconds){
+    const a = [ch1, ch2].sort();
+    return `${PB_KEY}:${a[0]}_${a[1]}:${seconds}`;
+  }
+
+  function populateChordSelect(selectEl, defaultValue){
+    selectEl.innerHTML = "";
+    chordNames.forEach(name=>{
+      const opt = document.createElement("option");
+      opt.value = name;
+      opt.textContent = name;
+      selectEl.appendChild(opt);
+    });
+    if(defaultValue && chordNames.includes(defaultValue)) selectEl.value = defaultValue;
+  }
+
+  function refreshPB(){
+    const ch1 = getEl("chord1").value;
+    const ch2 = getEl("chord2").value;
+    const seconds = Number(getEl("drillTime").value);
+
+    const key = pbKeyFor(ch1, ch2, seconds);
+    const pb = Number(localStorage.getItem(key) || "0");
+    getEl("pbCount").textContent = String(pb);
+
+    let target = "8–12 clean switches";
+    if(seconds === 60) target = "16–24 clean switches";
+    if(seconds === 90) target = "24–36 clean switches";
+    getEl("targetHint").textContent = target;
+  }
+
+  function setRunningUI(running){
+    drillRunning = running;
+    getEl("startDrill").disabled = running;
+    getEl("finishDrillBtn").disabled = !running;
+  }
+
+  function resetDrillUI(){
+    switchCount = 0;
+    getEl("switchCount").textContent = "0";
+    getEl("timeLeft").textContent = String(timeRemaining);
+  }
+
+  function startDrill(){
+    if(drillRunning) return;
+
+    const ch1 = getEl("chord1").value;
+    const ch2 = getEl("chord2").value;
+    if(ch1 === ch2){
+      alert("Pick two different chords for the drill.");
+      return;
+    }
+
+    timeRemaining = Number(getEl("drillTime").value);
+    resetDrillUI();
+    setRunningUI(true);
+
+    drillTimer = setInterval(()=>{
+      timeRemaining -= 1;
+      getEl("timeLeft").textContent = String(timeRemaining);
+      if(timeRemaining <= 0){
+        finishDrill();
+      }
+    }, 1000);
+  }
+
+  function promptForCount(){
+    const raw = prompt("How many clean switches did you complete? (Enter a whole number)");
+    if(raw === null) return null;
+    const n = Number(raw);
+    if(!Number.isFinite(n) || n < 0){
+      alert("Please enter a valid non-negative number.");
+      return null;
+    }
+    return Math.floor(n);
+  }
+
+  function savePB(finalCount){
+    const ch1 = getEl("chord1").value;
+    const ch2 = getEl("chord2").value;
+    const seconds = Number(getEl("drillTime").value);
+
+    const key = pbKeyFor(ch1, ch2, seconds);
+    const prev = Number(localStorage.getItem(key) || "0");
+    if(finalCount > prev){
+      localStorage.setItem(key, String(finalCount));
+    }
+    refreshPB();
+  }
+
+  function finishDrill(){
+    if(drillTimer) clearInterval(drillTimer);
+    drillTimer = null;
+
+    setRunningUI(false);
+    getEl("timeLeft").textContent = "0";
+
+    const entered = promptForCount();
+    if(entered === null) return;
+
+    switchCount = entered;
+    getEl("switchCount").textContent = String(switchCount);
+    savePB(switchCount);
+  }
+
+  function resetPB(){
+    const ch1 = getEl("chord1").value;
+    const ch2 = getEl("chord2").value;
+    const seconds = Number(getEl("drillTime").value);
+    const key = pbKeyFor(ch1, ch2, seconds);
+    localStorage.removeItem(key);
+    refreshPB();
+  }
+
+  function initSwitchDrill(){
+    const sel1 = getEl("chord1");
+    const sel2 = getEl("chord2");
+
+    populateChordSelect(sel1, "G");
+    populateChordSelect(sel2, "D");
+
+    getEl("startDrill").addEventListener("click", startDrill);
+    getEl("finishDrillBtn").addEventListener("click", finishDrill);
+    getEl("resetPB").addEventListener("click", resetPB);
+
+    getEl("drillTime").addEventListener("change", refreshPB);
+    sel1.addEventListener("change", refreshPB);
+    sel2.addEventListener("change", refreshPB);
+
+    setRunningUI(false);
+    getEl("timeLeft").textContent = "0";
+    getEl("switchCount").textContent = "0";
+    refreshPB();
+  }
+
+
+/***********************
+ * Progressions (v2) — sync chords + strumming (8th notes)
+ ***********************/
+let progTimer = null;
+let progRunning = false;
+let progBpm = 80;
+let progBeatsPerChord = 4;
+let progChords = ["G","D","Em","C"];
+let progChordIndex = 0;
+
+// We run at 8th-notes: 1 & 2 & 3 & 4 &
+let progSubBeatIndex = 0; // 0..(beatsPerChord*2 - 1)
+
+// Strum patterns are 8 slots (for 1 & 2 & 3 & 4 &)
+// Use "-" to mean “rest” (hand keeps moving but no hit)
+const STRUM_PATTERNS = {
+  common: ["D","-","D","U","U","-","D","U"], // ↓ (rest) ↓ ↑ ↑ (rest) ↓ ↑
+  alt:    ["D","U","D","U","D","U","D","U"], // even 8ths
+  down:   ["D","D","D","D","D","D","D","D"]  // all down
+};
+
+let progStrumKey = "common";
+
+function parseProg(value){
+  const arr = value.split(",").map(s=>s.trim()).filter(Boolean);
+  const valid = arr.filter(ch => chords[ch]);
+  return valid.length ? valid : ["G","D","Em","C"];
+}
+
+function setProgRunningUI(running){
+  progRunning = running;
+  document.getElementById("progStart").disabled = running;
+  document.getElementById("progStop").disabled = !running;
+}
+
+function renderProgDisplay(){
+  const container = document.getElementById("progDisplay");
+  container.innerHTML = "";
+
+  progChords.forEach((ch, idx) => {
+    const pill = document.createElement("div");
+    pill.textContent = ch;
+
+    pill.style.padding = "10px 12px";
+    pill.style.borderRadius = "999px";
+    pill.style.border = "1px solid rgba(255,255,255,.14)";
+    pill.style.background = idx === progChordIndex ? "rgba(122,162,255,.18)" : "rgba(255,255,255,.05)";
+    pill.style.color = "var(--text)";
+    pill.style.fontWeight = "800";
+    pill.style.cursor = "pointer";
+    pill.style.userSelect = "none";
+
+    pill.title = "Click to jump to this chord";
+    pill.addEventListener("click", () => {
+      progChordIndex = idx;
+      progSubBeatIndex = 0;
+      updateProgNowNext();
+      setChord(progChords[progChordIndex]);
+      updatePulse();
+      renderProgDisplay();
+      renderProgStrum();
+    });
+
+    container.appendChild(pill);
+  });
+}
+
+function currentStrumArray(){
+  return STRUM_PATTERNS[progStrumKey] || STRUM_PATTERNS.common;
+}
+
+function renderProgStrum(){
+  const box = document.getElementById("progStrumDisplay");
+  if(!box) return;
+
+  const arr = currentStrumArray();
+  box.innerHTML = "";
+
+  const active = progSubBeatIndex % 8;
+
+  arr.forEach((s, i) => {
+    const d = document.createElement("div");
+
+    // show ↓ / ↑ / • (rest)
+    let label = "•";
+    if(s === "D") label = "↓";
+    if(s === "U") label = "↑";
+
+    d.textContent = label;
+    d.style.fontSize = "26px";
+    d.style.padding = "8px 12px";
+    d.style.borderRadius = "12px";
+    d.style.border = "1px solid rgba(255,255,255,.15)";
+    d.style.background = (i === active && progRunning)
+      ? "rgba(122,162,255,.22)"
+      : "rgba(255,255,255,.05)";
+
+    d.style.opacity = (s === "-") ? "0.6" : "1";
+    box.appendChild(d);
+  });
+}
+
+function updateProgNowNext(){
+  const now = progChords[progChordIndex] || "—";
+  const next = progChords[(progChordIndex + 1) % progChords.length] || "—";
+  document.getElementById("progChordNow").textContent = now;
+  document.getElementById("progChordNext").textContent = next;
+
+  // Beat number is quarter-note beat (1..beatsPerChord)
+  const beat = Math.floor(progSubBeatIndex / 2) + 1;
+  document.getElementById("beatNum").textContent = progRunning ? String(beat) : "—";
+}
+
+function updatePulse(){
+  // pulse across the whole chord duration (in 8th-note steps)
+  const totalSteps = progBeatsPerChord * 2;
+  const pct = progRunning ? ((progSubBeatIndex + 1) / totalSteps) * 100 : 0;
+  document.getElementById("pulseFill").style.width = `${pct}%`;
+}
+
+function progTick(){
+  updateProgNowNext();
+  updatePulse();
+  renderProgStrum();
+
+  // advance sub-beat
+  progSubBeatIndex += 1;
+
+  // chord changes after beatsPerChord * 2 sub-beats
+  const chordSteps = progBeatsPerChord * 2;
+  if(progSubBeatIndex >= chordSteps){
+    progSubBeatIndex = 0;
+    progChordIndex = (progChordIndex + 1) % progChords.length;
+
+    setChord(progChords[progChordIndex]);
+    renderProgDisplay();
+    renderProgStrum();
+  }
+}
+
+function startProgressions(){
+  if(progRunning) return;
+
+  progChords = parseProg(document.getElementById("progSelect").value);
+  progBpm = Number(document.getElementById("tempoSelect").value);
+  progBeatsPerChord = Number(document.getElementById("beatsPerChord").value);
+  progStrumKey = document.getElementById("progStrumPattern")?.value || "common";
+
+  progChordIndex = 0;
+  progSubBeatIndex = 0;
+
+  setChord(progChords[0]);
+  renderProgDisplay();
+  renderProgStrum();
+
+  setProgRunningUI(true);
+  updateProgNowNext();
+  updatePulse();
+
+  // 8th-note interval
+  const intervalMs = Math.round((60000 / progBpm) / 2);
+  progTimer = setInterval(progTick, intervalMs);
+}
+
+function stopProgressions(){
+  if(progTimer) clearInterval(progTimer);
+  progTimer = null;
+  setProgRunningUI(false);
+  document.getElementById("beatNum").textContent = "—";
+  document.getElementById("pulseFill").style.width = "0%";
+  renderProgStrum();
+}
+
+function restartProgressions(){
+  stopProgressions();
+  startProgressions();
+}
+
+function initProgressions(){
+  document.getElementById("progStart").addEventListener("click", startProgressions);
+  document.getElementById("progStop").addEventListener("click", stopProgressions);
+  document.getElementById("progRestart").addEventListener("click", restartProgressions);
+
+  document.getElementById("progSelect").addEventListener("change", () => {
+    progChords = parseProg(document.getElementById("progSelect").value);
+    progChordIndex = 0;
+    progSubBeatIndex = 0;
+    renderProgDisplay();
+    updateProgNowNext();
+    updatePulse();
+    renderProgStrum();
+  });
+
+  const strumSel = document.getElementById("progStrumPattern");
+  if(strumSel){
+    strumSel.addEventListener("change", () => {
+      progStrumKey = strumSel.value;
+      renderProgStrum();
+    });
+  }
+
+  progChords = parseProg(document.getElementById("progSelect").value);
+  renderProgDisplay();
+  renderProgStrum();
+  setProgRunningUI(false);
+  updateProgNowNext();
+  updatePulse();
+}
+
+
+  /********
+   * Init
+   ********/
+makeButtons()
+setChord("G")
+initSwitchDrill()
+initProgressions()
+initStrumming()
+setTab(initialTab)
+function initStrumming(){
+
+document
+.getElementById("strumStart")
+.addEventListener("click",startStrumming)
+
+
+document
+.getElementById("strumStop")
+.addEventListener("click",stopStrumming)
+
+
+document
+.getElementById("strumPattern")
+.addEventListener("change",parsePattern)
+
+
+parsePattern()
+
+setStrumUI(false)
+
+}
+
+</script>
+</body>
+</html>
